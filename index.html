@@ -186,12 +186,33 @@ for(let y=0;y<10;y++)for(let x=0;x<9;x++)
 if(board[y][x]&&board[y][x].toUpperCase()==="K"&&side(board[y][x])===s)return{x,y};
 return null;
 }
+
 function attacked(x,y,s){
-for(let yy=0;yy<10;yy++)for(let xx=0;xx<9;xx++){
+let target=board[y][x];
+if(!target)return false;
+
+// Tạm đổi Tướng thành quân thường của đối phương
+// để kiểm tra các quân có thể tấn công ô này
+board[y][x]=s==="r"?"p":"P";
+
+let result=false;
+
+for(let yy=0;yy<10;yy++){
+for(let xx=0;xx<9;xx++){
 let p=board[yy][xx];
-if(p&&side(p)===s&&moves(xx,yy,s).some(m=>m.nx===x&&m.ny===y))return true;
+
+if(p&&side(p)===s){
+if(moves(xx,yy,s).some(m=>m.nx===x&&m.ny===y)){
+result=true;
+break;
 }
-return false;
+}
+}
+if(result)break;
+}
+
+board[y][x]=target;
+return result;
 }
 function legal(x,y,s){
 return moves(x,y,s).filter(m=>{
@@ -256,15 +277,30 @@ selected={x,y};targets=legal(x,y,"r");
 }else{selected=null;targets=[];}
 draw();
 }
+
 function checkEnd(){
 let s=turn;
 let ms=allMoves(s);
+let check=false;
+
+let k=kingPos(s);
+if(k){
+check=attacked(k.x,k.y,s==="r"?"b":"r");
+}
+
 if(ms.length===0){
 over=true;
-document.getElementById("status").textContent=s==="r"?"Bạn đã thua!":"Bạn đã thắng!";
-document.getElementById("message").textContent="Ván cờ kết thúc.";
+document.getElementById("status").textContent=
+s==="r"?"CHIẾU BÍ! BẠN ĐÃ THUA!":"CHIẾU BÍ! BẠN ĐÃ THẮNG!";
+
+document.getElementById("message").textContent=
+check?"Tướng đã bị chiếu bí. Ván cờ kết thúc.":"Đối phương hết nước đi hợp lệ. Ván cờ kết thúc.";
 }else{
-document.getElementById("status").textContent=s==="r"?"Đến lượt bạn":"Máy đang suy nghĩ...";
+document.getElementById("status").textContent=
+s==="r"?"Đến lượt bạn":"Máy đang suy nghĩ...";
+
+document.getElementById("message").textContent=
+check?"⚠ CHIẾU TƯỚNG! Hãy tìm nước đỡ chiếu.":"";
 }
 }
 function evaluate(){
