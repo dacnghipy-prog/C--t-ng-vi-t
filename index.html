@@ -1,50 +1,35 @@
+HTML
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cờ Tướng Việt Nam</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#101827;
- color:white;
- text-align:center;
-}
-header{
- background:#172b45;
- padding:22px 10px;
- border-bottom:3px solid #d9a441;
-}
-h1{color:#f5c45e;margin:0;font-size:27px}
-header p{color:#cbd5e1}
-main{padding:25px 15px}
-.card{
- max-width:420px;
- margin:18px auto;
- padding:22px;
- background:#1e293b;
- border-radius:15px;
- border:1px solid #475569;
-}
-h2{color:#f5c45e}
-button{
- width:100%;
- padding:15px;
- margin:8px 0;
- border:0;
- border-radius:9px;
- font-size:17px;
- font-weight:bold;
- background:#d9a441;
- color:#172033;
- cursor:pointer;
-}
-button:hover{background:#f5c45e}
-footer{padding:25px;color:#94a3b8}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{background:#172b45;padding:18px 8px;border-bottom:3px solid #d9a441}
+h1{color:#f5c45e;font-size:23px;margin:5px}
+main{padding:12px}
+.panel{max-width:520px;margin:15px auto;background:#1e293b;border:1px solid #475569;border-radius:14px;padding:15px}
+button{padding:12px;margin:5px;border:0;border-radius:8px;background:#d9a441;color:#172033;font-size:16px;font-weight:bold}
+#status{color:#f5c45e;font-weight:bold;margin:12px}
+#board{width:min(94vw,440px);aspect-ratio:8/9;margin:15px auto;background:#e7bd79;border:5px solid #8b542b;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);position:relative;touch-action:manipulation}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
+.cell:before{content:"";position:absolute;width:100%;height:1px;background:#75451f;top:50%;left:0}
+.cell:after{content:"";position:absolute;height:100%;width:1px;background:#75451f;left:50%;top:0}
+.cell:nth-child(9n+1):before{width:450%}
+.cell:nth-child(9n+1):after{left:50%}
+.cell:nth-child(9n){display:flex}
+.piece{z-index:2;width:85%;height:85%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5vw,25px);font-weight:bold;background:#f7dfaa;border:2px solid #7a431d;box-shadow:0 2px 3px #555}
+.red{color:#bd2020;border-color:#bd2020}
+.black{color:#222;border-color:#222}
+.selected{background:#77c7ff!important;outline:3px solid #1676c5}
+.target{background:#8bd18b!important;border-radius:50%}
+#board .river{position:absolute;top:45%;left:0;width:100%;height:10%;background:#e7bd79;pointer-events:none;z-index:1;display:flex;align-items:center;justify-content:space-around;color:#75451f;font-size:13px}
+.info{color:#cbd5e1;font-size:14px}
+footer{padding:20px;color:#94a3b8}
 </style>
 </head>
 <body>
@@ -53,18 +38,283 @@ footer{padding:25px;color:#94a3b8}
 <p>Kết nối kỳ thủ - Thách đấu trí tuệ</p>
 </header>
 <main>
-<div class="card">
-<h2>Chào mừng bạn!</h2>
-<p>Sân chơi cờ tướng trực tuyến dành cho mọi người.</p>
-<button onclick="alert('Chức năng đang được xây dựng!')">♟ Chơi với người</button>
-<button onclick="alert('Chức năng AI đang được xây dựng!')">🤖 Chơi với máy AI</button>
-<button onclick="alert('Bảng xếp hạng đang được xây dựng!')">🏆 Bảng xếp hạng</button>
-</div>
-<div class="card">
-<h2>Giới thiệu</h2>
-<p>Cùng giao lưu, rèn luyện kỹ năng và chinh phục những ván cờ hấp dẫn.</p>
+<div class="panel">
+<h2 style="color:#f5c45e">Đấu với máy AI</h2>
+<div id="status">Bạn cầm quân ĐỎ - Máy cầm quân ĐEN</div>
+<div id="board"></div>
+<button onclick="newGame()">🔄 Chơi lại</button>
+<button onclick="undo()">↩ Đi lại</button>
+<p class="info">Chạm quân đỏ, sau đó chạm ô muốn đi.</p>
+<div id="message" class="info"></div>
 </div>
 </main>
 <footer>© 2026 Cờ Tướng Việt Nam</footer>
+
+<script>
+const initial=[
+"rheakaehr",
+".........",
+".c.....c.",
+"p.p.p.p.p",
+".........",
+".........",
+"P.P.P.P.P",
+".C.....C.",
+".........",
+"RHEAKAEHR"
+];
+
+const names={
+K:"帥",A:"仕",E:"相",H:"傌",R:"俥",C:"炮",P:"兵",
+k:"將",a:"士",e:"象",h:"馬",r:"車",c:"砲",p:"卒"
+};
+
+const values={K:10000,A:20,E:20,H:45,R:90,C:50,P:10};
+let board,turn,selected,targets,history,over;
+
+function startBoard(){
+let b=[];
+for(let y=0;y<10;y++){
+let row=[];
+for(let x=0;x<9;x++){
+let c=initial[y][x];
+row.push(c==="."?null:c);
+}
+b.push(row);
+}
+return b;
+}
+function newGame(){
+board=startBoard();turn="r";selected=null;targets=[];
+history=[];over=false;
+document.getElementById("message").textContent="";
+draw();
+}
+function side(p){return p===p.toUpperCase()?"r":"b"}
+function inside(x,y){return x>=0&&x<9&&y>=0&&y<10}
+function palace(x,y,s){
+return x>=3&&x<=5&&(s==="r"?y>=7&&y<=9:y>=0&&y<=2);
+}
+function river(y,s){return s==="r"?y<=4:y>=5}
+function addMove(out,x,y,nx,ny,s){
+if(!inside(nx,ny))return;
+let p=board[ny][nx];
+if(p&&side(p)===s)return;
+if(p&&p.toUpperCase()==="K")return;
+out.push({x,y,nx,ny});
+}
+function moves(x,y,s){
+let p=board[y][x];if(!p||side(p)!==s)return[];
+let t=p.toUpperCase(),out=[];
+let dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+if(t==="K"){
+for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+let nx=x+dx,ny=y+dy;
+if(inside(nx,ny)&&palace(nx,ny,s))addMove(out,x,y,nx,ny,s);
+}
+let dy=s==="r"?-1:1;
+for(let yy=y+dy;inside(x,yy);yy+=dy){
+if(board[yy][x]){
+if(board[yy][x].toUpperCase()==="K"&&side(board[yy][x])!==s)
+out.push({x,y,nx:x,ny:yy});
+break;
+}
+}
+}
+if(t==="A"){
+for(let [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+let nx=x+dx,ny=y+dy;
+if(inside(nx,ny)&&palace(nx,ny,s))addMove(out,x,y,nx,ny,s);
+}
+}
+if(t==="E"){
+for(let [dx,dy] of [[2,2],[2,-2],[-2,2],[-2,-2]]){
+let nx=x+dx,ny=y+dy;
+if(inside(nx,ny)&&river(ny,s)==false){
+if((s==="r"&&ny>=5)||(s==="b"&&ny<=4))continue;
+if(!board[y+dy/2][x+dx/2])addMove(out,x,y,nx,ny,s);
+}
+}
+}
+if(t==="H"){
+for(let [dx,dy] of [[1,2],[-1,2],[1,-2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]]){
+let nx=x+dx,ny=y+dy;
+let lx=x+(Math.abs(dx)===2?dx/2:0);
+let ly=y+(Math.abs(dy)===2?dy/2:0);
+if(inside(nx,ny)&&!board[ly][lx])addMove(out,x,y,nx,ny,s);
+}
+}
+if(t==="R"||t==="C"){
+for(let [dx,dy] of dirs){
+let screen=false;
+for(let nx=x+dx,ny=y+dy;inside(nx,ny);nx+=dx,ny+=dy){
+let q=board[ny][nx];
+if(t==="R"){
+if(!q)addMove(out,x,y,nx,ny,s);
+else{addMove(out,x,y,nx,ny,s);break;}
+}else{
+if(!screen){
+if(!q)addMove(out,x,y,nx,ny,s);
+else screen=true;
+}else if(q){
+if(side(q)!==s)addMove(out,x,y,nx,ny,s);
+break;
+}
+}
+}
+}
+}
+if(t==="P"){
+let dy=s==="r"?-1:1;
+addMove(out,x,y,x,y+dy,s);
+if((s==="r"&&y<=4)||(s==="b"&&y>=5)){
+addMove(out,x,y,x+1,y,s);
+addMove(out,x,y,x-1,y,s);
+}
+}
+return out;
+}
+function kingPos(s){
+for(let y=0;y<10;y++)for(let x=0;x<9;x++)
+if(board[y][x]&&board[y][x].toUpperCase()==="K"&&side(board[y][x])===s)return{x,y};
+return null;
+}
+function attacked(x,y,s){
+for(let yy=0;yy<10;yy++)for(let xx=0;xx<9;xx++){
+let p=board[yy][xx];
+if(p&&side(p)===s&&moves(xx,yy,s).some(m=>m.nx===x&&m.ny===y))return true;
+}
+return false;
+}
+function legal(x,y,s){
+return moves(x,y,s).filter(m=>{
+let a=board[y][x],b=board[m.ny][m.nx];
+board[m.ny][m.nx]=a;board[y][x]=null;
+let k=kingPos(s);
+let ok=k&&!attacked(k.x,k.y,s==="r"?"b":"r");
+board[y][x]=a;board[m.ny][m.nx]=b;
+return ok;
+});
+}
+function allMoves(s){
+let out=[];
+for(let y=0;y<10;y++)for(let x=0;x<9;x++)
+if(board[y][x]&&side(board[y][x])===s)
+out.push(...legal(x,y,s));
+return out;
+}
+function apply(m){
+let p=board[m.y][m.x];
+history.push({board:board.map(r=>r.slice()),turn});
+board[m.ny][m.nx]=p;board[m.y][m.x]=null;
+turn=turn==="r"?"b":"r";
+selected=null;targets=[];
+}
+function draw(){
+let el=document.getElementById("board");
+el.innerHTML="";
+for(let y=0;y<10;y++)for(let x=0;x<9;x++){
+let c=document.createElement("div");
+c.className="cell";
+let p=board[y][x];
+if(p){
+let d=document.createElement("div");
+d.className="piece "+(side(p)==="r"?"red":"black");
+d.textContent=names[p];
+if(selected&&selected.x===x&&selected.y===y)d.classList.add("selected");
+c.appendChild(d);
+}
+if(targets.some(m=>m.nx===x&&m.ny===y))c.classList.add("target");
+c.onclick=()=>clickCell(x,y);
+el.appendChild(c);
+}
+let river=document.createElement("div");
+river.className="river";
+river.innerHTML="<span>楚 河</span><span>漢 界</span>";
+el.appendChild(river);
+}
+function clickCell(x,y){
+if(over||turn!=="r")return;
+let p=board[y][x];
+if(selected){
+let m=targets.find(a=>a.nx===x&&a.ny===y);
+if(m){
+apply(m);draw();checkEnd();
+if(!over)setTimeout(aiMove,350);
+return;
+}
+}
+if(p&&side(p)==="r"){
+selected={x,y};targets=legal(x,y,"r");
+}else{selected=null;targets=[];}
+draw();
+}
+function checkEnd(){
+let s=turn;
+let ms=allMoves(s);
+if(ms.length===0){
+over=true;
+document.getElementById("status").textContent=s==="r"?"Bạn đã thua!":"Bạn đã thắng!";
+document.getElementById("message").textContent="Ván cờ kết thúc.";
+}else{
+document.getElementById("status").textContent=s==="r"?"Đến lượt bạn":"Máy đang suy nghĩ...";
+}
+}
+function evaluate(){
+let v=0;
+for(let y=0;y<10;y++)for(let x=0;x<9;x++){
+let p=board[y][x];if(!p)continue;
+let s=side(p),t=p.toUpperCase();
+let score=values[t]||0;
+if(t==="P")score+=s==="r"?(9-y)*0.5:y*0.5;
+v+=s==="b"?score:-score;
+}
+return v;
+}
+function search(depth,alpha,beta){
+if(depth===0)return evaluate();
+let ms=allMoves(turn);
+if(!ms.length)return turn==="b"?-100000:100000;
+let best=turn==="b"?-Infinity:Infinity;
+for(let m of ms){
+let old=board[m.ny][m.nx],p=board[m.y][m.x],s=turn;
+board[m.ny][m.nx]=p;board[m.y][m.x]=null;
+turn=s==="r"?"b":"r";
+let v=search(depth-1,alpha,beta);
+turn=s;board[m.y][m.x]=p;board[m.ny][m.nx]=old;
+if(s==="b"){best=Math.max(best,v);alpha=Math.max(alpha,best);}
+else{best=Math.min(best,v);beta=Math.min(beta,best);}
+if(beta<=alpha)break;
+}
+return best;
+}
+function aiMove(){
+if(over||turn!=="b")return;
+let ms=allMoves("b");
+if(!ms.length){checkEnd();return;}
+let best=-Infinity,choice=ms[0];
+for(let m of ms){
+let old=board[m.ny][m.nx],p=board[m.y][m.x];
+board[m.ny][m.nx]=p;board[m.y][m.x]=null;
+turn="r";
+let v=search(1,-Infinity,Infinity);
+turn="b";
+board[m.y][m.x]=p;board[m.ny][m.nx]=old;
+if(v>best){best=v;choice=m;}
+}
+apply(choice);draw();checkEnd();
+}
+function undo(){
+if(history.length===0||over)return;
+let n=turn==="r"?2:1;
+while(n--&&history.length){
+let h=history.pop();board=h.board;turn=h.turn;
+}
+selected=null;targets=[];draw();
+document.getElementById("status").textContent="Bạn cầm quân đỏ - Máy cầm quân đen";
+document.getElementById("message").textContent="";
+}
+newGame();
+</script>
 </body>
 </html>
