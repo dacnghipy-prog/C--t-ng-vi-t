@@ -70,6 +70,7 @@ z-index:0;
 }
 
 /* DUONG KE DOC */
+
 .cell:after{
 content:"";
 position:absolute;
@@ -79,6 +80,17 @@ background:#76502d;
 left:50%;
 top:0;
 z-index:0;
+}
+
+/* Khong ve duong doc thua o hai mep */
+.cell:nth-child(9n+1):after{
+height:50%;
+top:50%;
+}
+
+.cell:nth-child(9n):after{
+height:50%;
+top:0;
 }
 
 /* QUAN CO */
