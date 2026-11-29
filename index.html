@@ -127,12 +127,19 @@ let nx=x+dx,ny=y+dy;
 if(inside(nx,ny)&&palace(nx,ny,s))addMove(out,x,y,nx,ny,s);
 }
 }
+
 if(t==="E"){
 for(let [dx,dy] of [[2,2],[2,-2],[-2,2],[-2,-2]]){
 let nx=x+dx,ny=y+dy;
-if(inside(nx,ny)&&river(ny,s)==false){
-if((s==="r"&&ny>=5)||(s==="b"&&ny<=4))continue;
-if(!board[y+dy/2][x+dx/2])addMove(out,x,y,nx,ny,s);
+if(!inside(nx,ny))continue;
+
+// Tượng không được qua sông
+if(s==="r"&&ny<5)continue;
+if(s==="b"&&ny>4)continue;
+
+// Kiểm tra mắt tượng
+if(!board[y+dy/2][x+dx/2]){
+addMove(out,x,y,nx,ny,s);
 }
 }
 }
