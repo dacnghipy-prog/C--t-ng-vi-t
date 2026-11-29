@@ -214,13 +214,39 @@ if(result)break;
 board[y][x]=target;
 return result;
 }
+
 function legal(x,y,s){
 return moves(x,y,s).filter(m=>{
-let a=board[y][x],b=board[m.ny][m.nx];
-board[m.ny][m.nx]=a;board[y][x]=null;
+let a=board[y][x];
+let b=board[m.ny][m.nx];
+
+// Thử đi quân
+board[m.ny][m.nx]=a;
+board[y][x]=null;
+
+// Kiểm tra Tướng còn an toàn không
 let k=kingPos(s);
 let ok=k&&!attacked(k.x,k.y,s==="r"?"b":"r");
-board[y][x]=a;board[m.ny][m.nx]=b;
+
+// Kiểm tra hai Tướng có đối mặt không
+let rk=kingPos("r");
+let bk=kingPos("b");
+
+if(ok&&rk&&bk&&rk.x===bk.x){
+let clear=true;
+for(let yy=Math.min(rk.y,bk.y)+1;yy<Math.max(rk.y,bk.y);yy++){
+if(board[yy][rk.x]){
+clear=false;
+break;
+}
+}
+if(clear)ok=false;
+}
+
+// Khôi phục bàn cờ
+board[y][x]=a;
+board[m.ny][m.nx]=b;
+
 return ok;
 });
 }
