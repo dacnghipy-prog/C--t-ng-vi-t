@@ -15,21 +15,143 @@ main{padding:12px}
 .panel{max-width:520px;margin:15px auto;background:#1e293b;border:1px solid #475569;border-radius:14px;padding:15px}
 button{padding:12px;margin:5px;border:0;border-radius:8px;background:#d9a441;color:#172033;font-size:16px;font-weight:bold}
 #status{color:#f5c45e;font-weight:bold;margin:12px}
-#board{width:min(94vw,440px);aspect-ratio:8/9;margin:15px auto;background:#e7bd79;border:5px solid #8b542b;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);position:relative;touch-action:manipulation}
-.cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0}
-.cell:before{content:"";position:absolute;width:100%;height:1px;background:#75451f;top:50%;left:0}
-.cell:after{content:"";position:absolute;height:100%;width:1px;background:#75451f;left:50%;top:0}
-.cell:nth-child(9n+1):before{width:450%}
-.cell:nth-child(9n+1):after{left:50%}
-.cell:nth-child(9n){display:flex}
-.piece{z-index:2;width:85%;height:85%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5vw,25px);font-weight:bold;background:#f7dfaa;border:2px solid #7a431d;box-shadow:0 2px 3px #555}
-.red{color:#bd2020;border-color:#bd2020}
-.black{color:#222;border-color:#222}
-.selected{background:#77c7ff!important;outline:3px solid #1676c5}
-.target{background:#8bd18b!important;border-radius:50%}
-#board .river{position:absolute;top:45%;left:0;width:100%;height:10%;background:#e7bd79;pointer-events:none;z-index:1;display:flex;align-items:center;justify-content:space-around;color:#75451f;font-size:13px}
-.info{color:#cbd5e1;font-size:14px}
-footer{padding:20px;color:#94a3b8}
+
+/* ===== BAN CO HIEN DAI ===== */
+#board{
+width:min(94vw,440px);
+aspect-ratio:8/9;
+margin:20px auto;
+background:
+radial-gradient(ellipse at center,#f8e6bd 0%,#e8c991 75%,#d6ad72 100%);
+border:8px solid #65401f;
+border-radius:9px;
+box-shadow:
+0 0 0 3px #bd9255,
+0 5px 12px rgba(0,0,0,.55),
+inset 0 0 12px rgba(100,55,20,.25);
+display:grid;
+grid-template-columns:repeat(9,1fr);
+grid-template-rows:repeat(10,1fr);
+position:relative;
+touch-action:manipulation;
+overflow:hidden;
+}
+
+/* HOA VAN KHUNG GO */
+#board::before{
+content:"";
+position:absolute;
+inset:3px;
+border:2px solid rgba(120,73,30,.65);
+pointer-events:none;
+z-index:4;
+}
+
+/* O CO */
+.cell{
+position:relative;
+display:flex;
+align-items:center;
+justify-content:center;
+min-width:0;
+min-height:0;
+}
+
+/* DUONG KE NGANG */
+.cell:before{
+content:"";
+position:absolute;
+width:100%;
+height:1.5px;
+background:#76502d;
+top:50%;
+left:0;
+z-index:0;
+}
+
+/* DUONG KE DOC */
+.cell:after{
+content:"";
+position:absolute;
+height:100%;
+width:1.5px;
+background:#76502d;
+left:50%;
+top:0;
+z-index:0;
+}
+
+/* QUAN CO */
+.piece{
+z-index:2;
+width:85%;
+height:85%;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:clamp(17px,5vw,25px);
+font-weight:bold;
+background:radial-gradient(circle at 35% 30%,#fff3d5,#e9c88c 75%,#c99a5b);
+border:2px solid #79502b;
+box-shadow:
+0 2px 4px rgba(0,0,0,.4),
+inset 0 1px 3px rgba(255,255,255,.8);
+}
+
+/* QUAN DO */
+.red{
+color:#bd2020;
+border-color:#bd2020;
+}
+
+/* QUAN DEN */
+.black{
+color:#222;
+border-color:#222;
+}
+
+/* QUAN DUOC CHON */
+.selected{
+background:#77c7ff!important;
+outline:3px solid #1676c5;
+}
+
+/* O CO THE DI */
+.target{
+background:#8bd18b!important;
+border-radius:50%;
+}
+
+/* SONG CHU HA - HAN GIOI */
+#board .river{
+position:absolute;
+top:45%;
+left:0;
+width:100%;
+height:10%;
+background:linear-gradient(180deg,#e9ca96,#f5dfb7,#e9ca96);
+pointer-events:none;
+z-index:1;
+display:flex;
+align-items:center;
+justify-content:space-around;
+color:#70431e;
+font-size:clamp(11px,3vw,15px);
+font-weight:bold;
+letter-spacing:2px;
+}
+
+/* THONG TIN */
+.info{
+color:#cbd5e1;
+font-size:14px;
+}
+
+footer{
+padding:20px;
+color:#94a3b8;
+}
 </style>
 </head>
 <body>
