@@ -6,6 +6,59 @@ HTML
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cờ Tướng Việt Nam</title>
+  
+/* ===== GIAO DIỆN VÀNG ĐỒNG CỔ ĐIỂN ===== */
+
+body {
+    background: radial-gradient(
+        circle at center,
+        #59432f 0%,
+        #30251d 65%,
+        #17120e 100%
+    ) !important;
+    color: #f5d89a;
+}
+
+/* Khung bàn cờ */
+#board {
+    background: linear-gradient(
+        135deg,
+        #f2d49a,
+        #c99b59,
+        #ead09b,
+        #b98543
+    ) !important;
+    border: 7px solid #875329 !important;
+    box-shadow:
+        0 0 0 3px #d9ae68,
+        0 8px 20px rgba(0,0,0,0.65),
+        inset 0 0 15px rgba(91,49,15,0.35);
+}
+
+/* Quân cờ nổi khối */
+.piece {
+    border-radius: 50%;
+    box-shadow:
+        0 4px 5px rgba(0,0,0,0.55),
+        inset 0 3px 5px rgba(255,255,255,0.65),
+        inset 0 -3px 5px rgba(80,40,10,0.3);
+    font-weight: bold;
+    border: 2px solid #9b692f;
+}
+
+/* Nút chức năng */
+button {
+    background: linear-gradient(
+        145deg,
+        #f5d18a,
+        #bd8235
+    );
+    color: #382313;
+    border: 2px solid #e8bd70;
+    border-radius: 12px;
+    box-shadow: 0 4px 7px rgba(0,0,0,0.4);
+    font-weight: bold;
+}
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
