@@ -694,7 +694,7 @@ function setTimeout(()=>{
         board[m.y][m.x]=null;
 
         turn="r";
-        let v=search(2,-Infinity,Infinity);
+        let v=search(3,-Infinity,Infinity);
         turn="b";
 
         board[m.y][m.x]=p;
