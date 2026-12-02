@@ -655,21 +655,49 @@ function search(depth,alpha,beta){
 
     return best;
 }
+
 function aiMove(){
-if(over||turn!=="b")return;
-let ms=allMoves("b");
-if(!ms.length){checkEnd();return;}
-let best=-Infinity,choice=ms[0];
-for(let m of ms){
-let old=board[m.ny][m.nx],p=board[m.y][m.x];
-board[m.ny][m.nx]=p;board[m.y][m.x]=null;
-turn="r";
-let v=search(1,-Infinity,Infinity);
-turn="b";
-board[m.y][m.x]=p;board[m.ny][m.nx]=old;
-if(v>best){best=v;choice=m;}
-}
-apply(choice);draw();checkEnd();
+    if(over || turn!=="b") return;
+
+    let ms=allMoves("b");
+    if(!ms.length){
+        checkEnd();
+        return;
+    }
+
+    // Ưu tiên nước ăn quân
+    ms.sort((a,b)=>{
+        let va=board[a.ny][a.nx]?10:0;
+        let vb=board[b.ny][b.nx]?10:0;
+        return vb-va;
+    });
+
+    let best=-Infinity;
+    let choice=ms[0];
+
+    for(let m of ms){
+        let old=board[m.ny][m.nx];
+        let p=board[m.y][m.x];
+
+        board[m.ny][m.nx]=p;
+        board[m.y][m.x]=null;
+
+        turn="r";
+        let v=search(2,-Infinity,Infinity);
+        turn="b";
+
+        board[m.y][m.x]=p;
+        board[m.ny][m.nx]=old;
+
+        if(v>best){
+            best=v;
+            choice=m;
+        }
+    }
+
+    apply(choice);
+    draw();
+    checkEnd();
 }
 function undo(){
 if(history.length===0||over)return;
