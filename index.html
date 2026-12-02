@@ -325,9 +325,16 @@ b.push(row);
 return b;
 }
 function newGame(){
-board=startBoard();turn="r";selected=null;targets=[];
-history=[];over=false;
-document.getElementById("message").textContent="";
+board=startBoard();
+turn="r";
+selected=null;
+targets=[];
+history=[];
+over=false;
+
+let msg=document.getElementById("message");
+if(msg) msg.textContent="";
+
 draw();
 }
 function side(p){return p===p.toUpperCase()?"r":"b"}
