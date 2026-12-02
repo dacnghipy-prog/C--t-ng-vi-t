@@ -262,6 +262,15 @@ color:#94a3b8;
 
 <div id="status">Bạn cầm quân ĐỎ - Máy cầm quân ĐEN</div>
 
+<div style="margin:12px 0;color:#f5c45e">
+    <label for="aiLevel">CHỌN ĐỘ KHÓ AI:</label>
+    <select id="aiLevel"
+        style="padding:10px;border-radius:8px;margin-left:8px;font-size:15px">
+        <option value="1">Dễ</option>
+        <option value="3" selected>Trung bình</option>
+        <option value="4">Khó</option>
+    </select>
+</div>
 <div class="player-info">
     <div class="player red-player">
         <div class="piece-icon">🔴</div>
@@ -694,7 +703,8 @@ function setTimeout(()=>{
         board[m.y][m.x]=null;
 
         turn="r";
-        let v=search(3,-Infinity,Infinity);
+        let depth=Number(document.getElementById("aiLevel").value);
+let v=search(depth,-Infinity,Infinity);
         turn="b";
 
         board[m.y][m.x]=p;
