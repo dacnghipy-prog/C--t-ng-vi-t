@@ -707,8 +707,14 @@ function aiMove(){
         board[m.y][m.x]=null;
 
         turn="r";
-        let v=search(3,-Infinity,Infinity);
-        turn="b";
+
+let level=document.getElementById("aiLevel");
+let depthMap={1:1,3:2,5:3};
+let depth=depthMap[Number(level.value)] || 2;
+
+let v=search(depth,-Infinity,Infinity);
+
+turn="b";
 
         board[m.y][m.x]=p;
         board[m.ny][m.nx]=old;
