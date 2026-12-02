@@ -569,6 +569,7 @@ check?"⚠ CHIẾU TƯỚNG! Hãy tìm nước đỡ chiếu.":"";
 }
 }
 
+
 function evaluate(){
     let v=0;
 
@@ -581,24 +582,33 @@ function evaluate(){
             let t=p.toUpperCase();
             let score=values[t]||0;
 
-            // Tốt tiến sâu sẽ được cộng điểm
+            // Tốt tiến sâu
             if(t==="P"){
                 score+=s==="r"?(9-y)*2:y*2;
             }
 
-            // Xe và Pháo được thưởng khi đứng ở vị trí trung tâm
+            // Xe và Pháo ở trung tâm
             if(t==="R"||t==="C"){
                 score+=(4-Math.abs(4-x))*1.5;
             }
 
-            // Mã được thưởng khi đứng gần trung tâm
+            // Mã ở gần trung tâm
             if(t==="H"){
                 score+=(4-Math.abs(4-x))*2;
             }
 
-            // Quân ở trung tâm có lợi thế hoạt động
+            // Tượng và Sĩ
             if(t==="E"||t==="A"){
                 score+=(4-Math.abs(4-x))*0.5;
+            }
+
+            // Phạt khi Xe, Pháo, Mã bị tấn công
+            if(t==="R"||t==="C"||t==="H"){
+                if(attacked(x,y,s==="b"?"r":"b")){
+                    if(t==="R")score-=18;
+                    if(t==="C")score-=10;
+                    if(t==="H")score-=8;
+                }
             }
 
             v+=s==="b"?score:-score;
@@ -607,7 +617,6 @@ function evaluate(){
 
     return v;
 }
-
 function search(depth,alpha,beta){
     if(depth===0) return evaluate();
 
