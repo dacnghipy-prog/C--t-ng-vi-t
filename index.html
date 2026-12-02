@@ -617,7 +617,6 @@ function evaluate(){
 
     return v;
 }
-
 function search(depth,alpha,beta){
     if(depth===0) return evaluate();
 
@@ -626,46 +625,6 @@ function search(depth,alpha,beta){
     if(!ms.length){
         return turn==="b"?-100000-depth:100000+depth;
     }
-
-    ms.sort((a,b)=>{
-        let va=board[a.ny][a.nx]?10:0;
-        let vb=board[b.ny][b.nx]?10:0;
-        return vb-va;
-    });
-
-    // Giới hạn số nước tìm kiếm để tránh treo điện thoại
-    ms=ms.slice(0,8);
-
-    let best=turn==="b"?-Infinity:Infinity;
-
-    for(let m of ms){
-        let old=board[m.ny][m.nx];
-        let p=board[m.y][m.x];
-        let s=turn;
-
-        board[m.ny][m.nx]=p;
-        board[m.y][m.x]=null;
-        turn=s==="r"?"b":"r";
-
-        let v=search(depth-1,alpha,beta);
-
-        turn=s;
-        board[m.y][m.x]=p;
-        board[m.ny][m.nx]=old;
-
-        if(s==="b"){
-            best=Math.max(best,v);
-            alpha=Math.max(alpha,best);
-        }else{
-            best=Math.min(best,v);
-            beta=Math.min(beta,best);
-        }
-
-        if(beta<=alpha) break;
-    }
-
-    return best;
-}
 
     // Ưu tiên nước ăn quân
     ms.sort((a,b)=>{
@@ -706,29 +665,20 @@ function search(depth,alpha,beta){
     return best;
 }
 
-
 function aiMove(){
     if(over || turn!=="b") return;
 
     let ms=allMoves("b");
-
     if(!ms.length){
         checkEnd();
         return;
     }
-
-    // Đọc cấp độ AI
-    let level=document.getElementById("aiLevel");
-    let depth=level ? [1,2,3][level.selectedIndex] : 2;
 
     ms.sort((a,b)=>{
         let va=board[a.ny][a.nx]?10:0;
         let vb=board[b.ny][b.nx]?10:0;
         return vb-va;
     });
-
-    // Giới hạn số nước ứng viên
-    ms=ms.slice(0,8);
 
     let best=-Infinity;
     let choice=ms[0];
@@ -741,6 +691,7 @@ function aiMove(){
         board[m.y][m.x]=null;
 
         turn="r";
+        let v=search(3,-Infinity,Infinity);
         let v=search(depth,-Infinity,Infinity);
         turn="b";
 
