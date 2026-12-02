@@ -568,16 +568,44 @@ document.getElementById("message").textContent=
 check?"⚠ CHIẾU TƯỚNG! Hãy tìm nước đỡ chiếu.":"";
 }
 }
+
 function evaluate(){
-let v=0;
-for(let y=0;y<10;y++)for(let x=0;x<9;x++){
-let p=board[y][x];if(!p)continue;
-let s=side(p),t=p.toUpperCase();
-let score=values[t]||0;
-if(t==="P")score+=s==="r"?(9-y)*0.5:y*0.5;
-v+=s==="b"?score:-score;
-}
-return v;
+    let v=0;
+
+    for(let y=0;y<10;y++){
+        for(let x=0;x<9;x++){
+            let p=board[y][x];
+            if(!p)continue;
+
+            let s=side(p);
+            let t=p.toUpperCase();
+            let score=values[t]||0;
+
+            // Tốt tiến sâu sẽ được cộng điểm
+            if(t==="P"){
+                score+=s==="r"?(9-y)*2:y*2;
+            }
+
+            // Xe và Pháo được thưởng khi đứng ở vị trí trung tâm
+            if(t==="R"||t==="C"){
+                score+=(4-Math.abs(4-x))*1.5;
+            }
+
+            // Mã được thưởng khi đứng gần trung tâm
+            if(t==="H"){
+                score+=(4-Math.abs(4-x))*2;
+            }
+
+            // Quân ở trung tâm có lợi thế hoạt động
+            if(t==="E"||t==="A"){
+                score+=(4-Math.abs(4-x))*0.5;
+            }
+
+            v+=s==="b"?score:-score;
+        }
+    }
+
+    return v;
 }
 function search(depth,alpha,beta){
 if(depth===0)return evaluate();
