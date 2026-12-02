@@ -674,9 +674,7 @@ function search(depth,alpha,beta){
     return best;
 }
 
-function setTimeout(()=>{
-    aiMove();
-},1000);
+function aiMove(){
     if(over || turn!=="b") return;
 
     let ms=allMoves("b");
@@ -685,7 +683,6 @@ function setTimeout(()=>{
         return;
     }
 
-    // Ưu tiên nước ăn quân
     ms.sort((a,b)=>{
         let va=board[a.ny][a.nx]?10:0;
         let vb=board[b.ny][b.nx]?10:0;
@@ -703,8 +700,9 @@ function setTimeout(()=>{
         board[m.y][m.x]=null;
 
         turn="r";
-        let depth=Number(document.getElementById("aiLevel").value);
-let v=search(depth,-Infinity,Infinity);
+        let level=document.getElementById("aiLevel");
+        let depth=level ? Number(level.value) : 3;
+        let v=search(depth,-Infinity,Infinity);
         turn="b";
 
         board[m.y][m.x]=p;
