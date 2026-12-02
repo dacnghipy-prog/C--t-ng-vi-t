@@ -665,7 +665,9 @@ function search(depth,alpha,beta){
     return best;
 }
 
-function aiMove(){
+function setTimeout(()=>{
+    aiMove();
+},1000);
     if(over || turn!=="b") return;
 
     let ms=allMoves("b");
