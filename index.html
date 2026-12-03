@@ -652,6 +652,8 @@ function evaluate(){
 
     return v;
 }
+
+
 function search(depth,alpha,beta){
     if(depth===0) return evaluate();
 
@@ -661,10 +663,16 @@ function search(depth,alpha,beta){
         return turn==="b"?-100000-depth:100000+depth;
     }
 
-    // Ưu tiên nước ăn quân
+    // Ưu tiên ăn quân có giá trị cao
     ms.sort((a,b)=>{
-        let va=board[a.ny][a.nx]?10:0;
-        let vb=board[b.ny][b.nx]?10:0;
+        let va=board[a.ny][a.nx]
+            ? (values[board[a.ny][a.nx].toUpperCase()]||0)*10
+            : 0;
+
+        let vb=board[b.ny][b.nx]
+            ? (values[board[b.ny][b.nx].toUpperCase()]||0)*10
+            : 0;
+
         return vb-va;
     });
 
@@ -686,6 +694,12 @@ function search(depth,alpha,beta){
         board[m.y][m.x]=p;
         board[m.ny][m.nx]=old;
 
+        // Thưởng thêm cho nước ăn quân
+        if(old){
+            let captured=values[old.toUpperCase()]||0;
+            v+=s==="b"?captured*0.3:-captured*0.3;
+        }
+
         if(s==="b"){
             best=Math.max(best,v);
             alpha=Math.max(alpha,best);
@@ -699,7 +713,6 @@ function search(depth,alpha,beta){
 
     return best;
 }
-
 function aiMove(){
     if(over || turn!=="b") return;
 
