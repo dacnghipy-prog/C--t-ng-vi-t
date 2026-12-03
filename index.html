@@ -442,6 +442,41 @@ if(board[y][x]&&board[y][x].toUpperCase()==="K"&&side(board[y][x])===s)return{x,
 return null;
 }
 
+function kingPressure(s){
+    let k=kingPos(s);
+    if(!k) return 0;
+
+    let pressure=0;
+
+    for(let y=0;y<10;y++){
+        for(let x=0;x<9;x++){
+            let p=board[y][x];
+            if(!p || side(p)===s) continue;
+
+            let t=p.toUpperCase();
+            let d=Math.abs(x-k.x)+Math.abs(y-k.y);
+
+            // Xe và Pháo gần Tướng tạo áp lực
+            if(t==="R"){
+                if(d<=4) pressure+=12;
+                else if(d<=6) pressure+=5;
+            }
+
+            if(t==="C"){
+                if(d<=4) pressure+=10;
+                else if(d<=6) pressure+=4;
+            }
+
+            // Mã gần Tướng tạo nguy hiểm
+            if(t==="H"){
+                if(d<=3) pressure+=10;
+                else if(d<=5) pressure+=4;
+            }
+        }
+    }
+
+    return pressure;
+}
 function attacked(x,y,s){
 let target=board[y][x];
 if(!target)return false;
