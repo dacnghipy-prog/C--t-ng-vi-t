@@ -699,7 +699,10 @@ function evaluate(){
         }
     }
 
-    return v;
+    // Đánh giá áp lực lên Tướng hai bên
+v += kingPressure("r") - kingPressure("b");
+
+return v;
 }
 
 
