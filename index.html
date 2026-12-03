@@ -586,44 +586,63 @@ check?"⚠ CHIẾU TƯỚNG! Hãy tìm nước đỡ chiếu.":"";
 }
 
 
+
 function evaluate(){
     let v=0;
 
     for(let y=0;y<10;y++){
         for(let x=0;x<9;x++){
             let p=board[y][x];
-            if(!p)continue;
+            if(!p) continue;
 
             let s=side(p);
+            let enemy=s==="b"?"r":"b";
             let t=p.toUpperCase();
             let score=values[t]||0;
 
-            // Tốt tiến sâu
+            // 1. Tốt tiến sâu và chiếm trung tâm
             if(t==="P"){
-                score+=s==="r"?(9-y)*2:y*2;
-            }
-
-            // Xe và Pháo ở trung tâm
-            if(t==="R"||t==="C"){
-                score+=(4-Math.abs(4-x))*1.5;
-            }
-
-            // Mã ở gần trung tâm
-            if(t==="H"){
+                score+=s==="r"?(9-y)*3:y*3;
                 score+=(4-Math.abs(4-x))*2;
             }
 
-            // Tượng và Sĩ
+            // 2. Xe chiếm cột trung tâm
+            if(t==="R"){
+                score+=(4-Math.abs(4-x))*3;
+            }
+
+            // 3. Pháo kiểm soát trung tâm
+            if(t==="C"){
+                score+=(4-Math.abs(4-x))*2;
+            }
+
+            // 4. Mã phát triển về trung tâm
+            if(t==="H"){
+                score+=(4-Math.abs(4-x))*3;
+            }
+
+            // 5. Tượng và Sĩ bảo vệ vị trí
             if(t==="E"||t==="A"){
                 score+=(4-Math.abs(4-x))*0.5;
             }
 
-            // Phạt khi Xe, Pháo, Mã bị tấn công
+            // 6. Phạt quân có nguy cơ bị ăn
+            if(t==="R"||t==="C"||t==="H"||t==="P"){
+                if(attacked(x,y,enemy)){
+                    let penalty={
+                        R:25,
+                        C:15,
+                        H:12,
+                        P:5
+                    };
+                    score-=penalty[t];
+                }
+            }
+
+            // 7. Thưởng quân được bảo vệ
             if(t==="R"||t==="C"||t==="H"){
-                if(attacked(x,y,s==="b"?"r":"b")){
-                    if(t==="R")score-=18;
-                    if(t==="C")score-=10;
-                    if(t==="H")score-=8;
+                if(attacked(x,y,s)){
+                    score+=5;
                 }
             }
 
