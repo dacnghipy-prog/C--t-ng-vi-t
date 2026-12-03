@@ -702,7 +702,13 @@ function search(depth,alpha,beta){
 
         turn=s==="r"?"b":"r";
 
-        let v=search(depth-1,alpha,beta);
+        
+let v=search(depth-1,alpha,beta);
+
+// Thưởng khi nước đi chiếu Tướng đối phương
+if(isInCheck(turn)){
+    v+=s==="b"?80:-80;
+}
 
         turn=s;
         board[m.y][m.x]=p;
