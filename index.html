@@ -470,6 +470,20 @@ board[y][x]=target;
 return result;
 }
 
+function isInCheck(s){
+    let king=s==="r"?"K":"k";
+
+    for(let y=0;y<10;y++){
+        for(let x=0;x<9;x++){
+            if(board[y][x]===king){
+                let enemy=s==="r"?"b":"r";
+                return attacked(x,y,enemy);
+            }
+        }
+    }
+
+    return true;
+}
 function legal(x,y,s){
 return moves(x,y,s).filter(m=>{
 let a=board[y][x];
